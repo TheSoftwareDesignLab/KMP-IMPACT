@@ -1,1 +1,216 @@
-HOLA
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Una exploración de cómo se reparan actualizaciones de dependencias en Kotlin Multiplatform y de la evidencia que deja cada parche.">
+  <meta name="theme-color" content="#ffffff">
+  <title>¿Cuándo está lista una reparación? · KMP</title>
+  <script type="module" crossorigin src="./kmp-eii/assets/EII-Uniandes-BTh9H8X0.js"></script>
+  <link rel="stylesheet" crossorigin href="./kmp-eii/assets/EII-Uniandes-bRDT9hA0.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="masthead wrap">
+    <a href="#contenido" class="imprint">The Software Design Lab <small>Universidad de los Andes</small></a>
+    <nav aria-label="Navegación principal">
+      <a href="#hallazgo">Hallazgo</a>
+      <a href="#evidencia">Evidencia</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+  </header>
+  <main id="contenido">
+    <section class="hero wrap" aria-labelledby="titulo">
+      <div class="hero-text">
+        <p class="kicker">Tesis de maestría · Kotlin Multiplatform</p>
+        <h1 id="titulo">¿Cuándo está lista una <em>reparación?</em></h1>
+        <p class="intro">Una actualización puede dejar dos aplicaciones sin compilar. Sigamos un parche y veamos qué evidencia queda para decidir si lo adoptaríamos.</p>
+        <a class="start" href="#actualizacion">Seguir la actualización</a>
+        <p class="byline"><b>Santiago Bobadilla-Suárez</b><br>Asesor · Camilo Escobar-Velásquez</p>
+      </div>
+      <figure class="hero-art">
+        <div class="hero-artwork">
+          <img src="./kmp-eii/brand/hero.webp" alt="" width="800" height="600" fetchpriority="high">
+        </div>
+        <figcaption><span>Room</span><code>2.7.0-alpha05</code><span class="swap" aria-label="a">→</span><code>2.7.0-alpha07</code></figcaption>
+      </figure>
+    </section>
+    
+<section class="scenario wrap" id="actualizacion" data-scene="actualizacion" aria-labelledby="actualizacion-titulo">
+  <header class="section-head">
+    <p class="kicker">Room · RecurringExpenseTracker #300</p><h2 id="actualizacion-titulo">Una versión cambia dos builds.</h2>
+  </header>
+  <div class="scene-grid">
+    <figure class="stage" aria-label="Compilaciones de Room y regresiones del corpus">
+      <div class="stage-fallback"><div class="viz-heading"><p class="kicker">Room · Caso real</p><h3>La misma actualización</h3></div>
+<table class="matrix"><caption class="sr-only">Compilaciones registradas antes y después de actualizar Room</caption>
+<thead><tr><th scope="col">Revisión</th><th scope="col">Android</th><th scope="col">Apple</th></tr></thead>
+<tbody>
+<tr><th scope="row">Antes · BASE</th><td class="ok">✓ Compila</td><td class="ok">✓ Compila</td></tr>
+<tr><th scope="row">Después · UPDATE</th><td class="bad">× Falla</td><td class="bad">× Falla</td></tr>
+</tbody></table>
+<div class="table-view" tabindex="0" role="region" aria-label="¿Qué consumidores fallaron?">
+<table><caption>¿Qué consumidores fallaron?</caption>
+<thead><tr><th scope="col">Consumidor</th><th scope="col">Regresiones</th></tr></thead>
+<tbody><tr><th scope="row">Android y Apple</th><td>44</td></tr><tr><th scope="row">Solo Android</th><td>26</td></tr><tr><th scope="row">Solo Apple</th><td>13</td></tr></tbody>
+</table></div></div>
+      <div class="stage-viz" hidden></div>
+      <figcaption><span><a class="source" href="./kmp-eii/data/estudio.json">Tesis §2.4 y cap. 5</a></span><span class="step-count" aria-hidden="true" hidden></span></figcaption>
+    </figure>
+    <div class="steps">
+      
+      <article class="step" id="room-base" data-step="room-base">
+        <h3>Antes, ambas aplicaciones compilaban.</h3><p>Android y Apple usan el mismo módulo de Kotlin Multiplatform (KMP). El bot abre una propuesta de actualización, o <em>pull request</em>, para cambiar la versión de Room, la biblioteca de base de datos.</p>
+      </article>
+      <article class="step" id="room-update" data-step="room-update">
+        <h3>Después del cambio, ¿qué falla?</h3><p>Ahora ambas compilaciones fallan. El código compartido requiere un constructor nuevo. Al resolverlo, el siguiente diagnóstico señala otra obligación: ejecutar el compilador de Room con Kotlin Symbol Processing (KSP) para cada plataforma.</p>
+      </article>
+      <article class="step" id="corpus" data-step="corpus">
+        <h3>¿Siempre fallan las dos?</h3><p>Entre las <strong>83 regresiones</strong> encontradas, 39 rompieron solo una aplicación. Validar la reparación en un único consumidor dejaría parte de esos problemas fuera de vista.</p>
+      <details class="more"><summary>Ver el alcance del corpus</summary><p>El estudio reconstruyó casos con cuatro compilaciones concluyentes y una sola actualización aislada. Se pudieron evaluar reparaciones en 77 casos de 17 repositorios. Cinco casos carecían de la instantánea de reparación y uno excedía el alcance del observador de dependencias.</p></details>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="scenario wrap" id="validacion" data-scene="validacion" aria-labelledby="validacion-titulo">
+  <header class="section-head">
+    <p class="kicker">El experimento · Candidatos</p><h2 id="validacion-titulo">Qué comprobamos antes de aceptar.</h2>
+  </header>
+  <div class="scene-grid">
+    <figure class="stage" aria-label="Resultados de los candidatos de parche">
+      <div class="stage-fallback">
+<div class="table-view" tabindex="0" role="region" aria-label="Resultados de los 1.338 candidatos">
+<table><caption>Resultados de los 1.338 candidatos</caption>
+<thead><tr><th scope="col">Resultado</th><th scope="col">Candidatos</th></tr></thead>
+<tbody><tr><th scope="row">Rechazados antes de compilar</th><td>141</td></tr><tr><th scope="row">No compila ninguna app</th><td>522</td></tr><tr><th scope="row">Compila una sola app</th><td>134</td></tr><tr><th scope="row">Compilan ambas, se pierde la actualización</th><td>25</td></tr><tr><th scope="row">Aceptados técnicamente</th><td>516</td></tr></tbody>
+</table></div></div>
+      <div class="stage-viz" hidden></div>
+      <figcaption><span><a class="source" href="./kmp-eii/data/estudio.json">Tesis Fig. 9.2 · Defensa 60</a></span><span class="step-count" aria-hidden="true" hidden></span></figcaption>
+    </figure>
+    <div class="steps">
+      
+      <article class="step" id="un-build" data-step="un-build">
+        <h3>Una luz verde deja una pregunta.</h3><p>De 1.338 propuestas de parche, <strong>134</strong> hicieron compilar solo una aplicación. Por eso construimos las dos, con las mismas condiciones usadas para observar el fallo.</p>
+      </article>
+      <article class="step" id="version" data-step="version">
+        <h3>¿Con qué versión compilaron?</h3><p>Otros <strong>25</strong> candidatos hicieron compilar ambas aplicaciones y perdieron la actualización. El programa comprueba qué versión resuelve el sistema de compilación para detectar ese caso.</p>
+      </article>
+      <article class="step" id="aceptados" data-step="aceptados">
+        <h3>Tres comprobaciones, un resultado.</h3><p>Android compila, Apple compila y la versión actualizada se conserva. Con los controles previos de admisión, 516 candidatos cumplieron esas condiciones. Cada candidato pertenece a un intento de una estrategia.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="scenario wrap" id="memoria" data-scene="memoria" aria-labelledby="memoria-titulo">
+  <header class="section-head">
+    <p class="kicker">El experimento · Mismos casos</p><h2 id="memoria-titulo">Qué cambia cuando el agente recuerda.</h2>
+  </header>
+  <div class="scene-grid">
+    <figure class="stage" aria-label="Reparaciones acumuladas por intento">
+      <div class="stage-fallback">
+<div class="table-view" tabindex="0" role="region" aria-label="Casos reparados entre 77">
+<table><caption>Casos reparados entre 77</caption>
+<thead><tr><th scope="col">Estrategia</th><th scope="col">Intento 1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+<tbody><tr><th scope="row">Sin memoria</th><td>44</td><td>45</td><td>45</td><td>—</td><td>—</td></tr><tr><th scope="row">Historial completo</th><td>44</td><td>57</td><td>62</td><td>66</td><td>69</td></tr></tbody>
+</table></div></div>
+      <div class="stage-viz" hidden></div>
+      <figcaption><span><a class="source" href="./kmp-eii/data/estudio.json">Tesis Fig. 9.1 y tabla G.4 · Defensa 62–63</a></span><span class="step-count" aria-hidden="true" hidden></span></figcaption>
+    </figure>
+    <div class="steps">
+      
+      <article class="step" id="room-reintentos" data-step="room-reintentos">
+        <h3>Volvamos a Room.</h3><p>El primer parche ajustó los archivos de la base de datos. El nuevo error señaló la configuración de KSP. El historial vuelve a poner los cambios y diagnósticos anteriores a disposición del agente, que empieza cada intento desde la revisión actualizada.</p>
+      </article>
+      <article class="step" id="mismo-presupuesto" data-step="mismo-presupuesto">
+        <h3>Demos a cada estrategia tres intentos.</h3><p>Con el mismo diagnóstico inicial, 45 casos se repararon sin memoria y <strong>62</strong> con historial completo. Son 17 reparaciones adicionales dentro del mismo presupuesto. Las dos estrategias se ejecutaron en campañas distintas.</p>
+      <details class="more"><summary>Cómo se compararon</summary><p>Son los mismos 77 casos. La prueba agrupa las diferencias por repositorio y ajusta los valores p por comparaciones múltiples. El contraste ganó 17 casos y perdió 0. La tesis reporta el ajuste de Holm en la tabla G.4.</p></details>
+      </article>
+      <article class="step" id="cinco-intentos" data-step="cinco-intentos">
+        <h3>¿Qué pasa al seguir hasta cinco?</h3><p>Con historial completo, dos intentos más añadieron 7 reparaciones. El contraste a tres intentos nos deja comparar las estrategias antes de que cambiara el presupuesto.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="scenario wrap" id="hallazgo" data-scene="hallazgo" aria-labelledby="hallazgo-titulo">
+  <header class="section-head">
+    <p class="kicker">El hallazgo · Dos estrategias</p><h2 id="hallazgo-titulo">¿Qué reparó el parche?</h2>
+  </header>
+  <div class="scene-grid">
+    <figure class="stage" aria-label="Aceptación técnica, mecanismo y observación">
+      <div class="stage-fallback">
+<div class="table-view" tabindex="0" role="region" aria-label="Aceptación técnica y adaptación sustantiva a cinco intentos">
+<table><caption>Aceptación técnica y adaptación sustantiva a cinco intentos</caption>
+<thead><tr><th scope="col">Estrategia</th><th scope="col">Casos evaluables</th><th scope="col">Aceptados</th><th scope="col">Adaptaciones</th></tr></thead>
+<tbody><tr><th scope="row">Último intento</th><td>77</td><td>60</td><td>42</td></tr><tr><th scope="row">Historial completo</th><td>77</td><td>68</td><td>42</td></tr></tbody>
+</table></div></div>
+      <div class="stage-viz" hidden></div>
+      <figcaption><span><a class="source" href="./kmp-eii/data/estudio.json">Tesis Fig. 9.6 y 9.10 · Defensa 67 y 69</a></span><span class="step-count" aria-hidden="true" hidden></span></figcaption>
+    </figure>
+    <div class="steps">
+      
+      <article class="step" id="mas-reparaciones" data-step="mas-reparaciones">
+        <h3>Ocho reparaciones técnicas más.</h3><p>Con el mismo contexto, localizador y límite de cinco intentos, el historial completo reparó los 60 casos que ya resolvía la memoria del último intento y 8 adicionales. ¿Qué tipo de reparación produjo?</p>
+      </article>
+      <article class="step" id="misma-adaptacion" data-step="misma-adaptacion">
+        <h3>El mismo total, con casos distintos.</h3><p>Las dos estrategias lograron 42 adaptaciones que implementan el requisito nuevo. 2 casos se adaptaron solo con historial completo. En otros 2, la memoria del último intento produjo una adaptación y el historial completo, un <em>workaround</em>.</p>
+      <details class="more"><summary>Comparar los 77 casos emparejados</summary><p>Cada fila indica el resultado con memoria del último intento. Las columnas muestran qué ocurrió con historial completo en esos mismos casos.</p>
+<div class="table-view" tabindex="0" role="region" aria-label="Cómo terminaron los 77 casos">
+<table><caption>Cómo terminaron los 77 casos</caption>
+<thead><tr><th scope="col">Último intento ↓ / Historial completo →</th><th scope="col">Adaptación sustantiva</th><th scope="col">Otro mecanismo</th><th scope="col">Sin reparación técnica</th></tr></thead>
+<tbody><tr><th scope="row">Adaptación sustantiva</th><td>40</td><td>2</td><td>0</td></tr><tr><th scope="row">Otro mecanismo</th><td>0</td><td>18</td><td>0</td></tr><tr><th scope="row">Sin reparación técnica</th><td>2</td><td>6</td><td>9</td></tr></tbody>
+</table></div><a class="source" href="https://github.com/SBobi/KMP-Repair-Artifact/blob/bcd458b8b0bd1b531fb84fd0c0fe52937fbb6e59/data/annotations/auditoria_run1.csv">Etiquetas de la revisión experta</a></details>
+      <details class="more"><summary>Ver los cuatro mecanismos</summary>
+<div class="table-view" tabindex="0" role="region" aria-label="Mecanismos de las 516 reparaciones técnicas · Todas las estrategias">
+<table><caption>Mecanismos de las 516 reparaciones técnicas · Todas las estrategias</caption>
+<thead><tr><th scope="col">Mecanismo</th><th scope="col">Reparaciones</th></tr></thead>
+<tbody><tr><th scope="row">Adaptación sustantiva</th><td>351</td></tr><tr><th scope="row">Solución alternativa (workaround)</th><td>151</td></tr><tr><th scope="row">Operación suprimida</th><td>7</td></tr><tr><th scope="row">Cambio fuera del diff</th><td>7</td></tr></tbody>
+</table></div></details>
+      </article>
+      <article class="step" id="comportamiento" data-step="comportamiento">
+        <h3>¿Qué pudimos observar al ejecutar Android?</h3><p>DroidBot exploró las pantallas del Android original y volvió a buscarlas después del parche. Recuperó los estados de referencia en 434 de 480 observaciones medibles. La observación cubre las rutas que DroidBot exploró en Android.</p>
+      <details class="more"><summary>Ver el alcance de la observación</summary><p>Con tres o menos estados de referencia se recuperaron todos en 127/127 observaciones. Con más de tres, en 307/353. Las pruebas de proyecto y el comportamiento en Apple quedan fuera de estas observaciones.</p></details>
+      </article>
+    </div>
+  </div>
+</section><section class="closing wrap" id="evidencia" aria-labelledby="evidencia-titulo">
+      <header class="section-head"><p class="kicker">FantasyPremierLeague #382</p><h2 id="evidencia-titulo">Sigamos una afirmación.</h2></header>
+      <div class="closing-intro"><p>En este caso, el primer parche hizo compilar Apple. Android todavía tenía un requisito pendiente. El informe del cuarto intento nos permite comprobar qué cambió y qué compilaciones pasaron.</p>
+      <p><a class="source" href="./kmp-eii/data/casos.json">Tesis Fig. 9.9 · Defensa 71–72</a></p></div>
+      <div class="evidence-box">
+    <p class="kicker">Informe registrado · Intento 4 · full_pipeline</p>
+    <blockquote>En el intento 4 se añadió la actualización del wrapper de Gradle a 9.3.1, logrando que los comandos de compilación de Android y Apple completaran con código de retorno 0.</blockquote>
+    <details class="more"><summary>Ver el diff del Gradle Wrapper</summary><p class="code-caption"><code>attempt-4:patch</code> · <code>gradle/wrapper/gradle-wrapper.properties</code></p>
+      <pre tabindex="0" aria-label="Extracto del diff del Gradle Wrapper"><code>-distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip</code></pre></details>
+    <details class="more"><summary>Ver la validación de ambas aplicaciones</summary><p class="code-caption"><code>attempt-4:validation</code> · Extracto del registro</p>
+      
+<div class="table-view" tabindex="0" role="region" aria-label="Códigos de retorno registrados">
+<table><caption>Códigos de retorno registrados</caption>
+<thead><tr><th scope="col">Consumidor</th><th scope="col">Código</th></tr></thead>
+<tbody><tr><th scope="row">Android</th><td>0</td></tr><tr><th scope="row">Apple</th><td>0</td></tr></tbody>
+</table></div>
+      <p>El registro confirma que se conservó la versión actualizada de <code>adaptive-navigation3</code>.</p></details>
+    <details class="more"><summary>Ver cómo cambiaron los cuatro intentos</summary><ol class="attempt-flow"><li>El cambio en la llamada a la API permitió compilar Apple. Android todavía falló.</li><li>El control previo rechazó el parche cuando intentó desactivar una comprobación.</li><li>El cambio de plugin y SDK reveló un requisito de Gradle. Fallaron ambas compilaciones.</li><li>Cambió el Gradle Wrapper. Compilaron ambas apps y se conservó la actualización.</li></ol></details>
+    <p class="evidence-source"><a href="./kmp-eii/data/casos.json">Localizadores y huellas de los registros</a> · <a href="https://github.com/SBobi/KMP-Repair-Artifact/releases/download/v1.0.0/evidence-0080.tar.gz">Paquete oficial #0080</a> (68 MB)</p>
+  </div>
+      <div class="takeaway"><img src="./kmp-eii/brand/evidencia.webp" alt="" width="160" height="160" loading="lazy">
+      <div><h3>¿Lo adoptaríamos?</h3><p>Ya podemos preguntar qué compiló, si quedó la versión nueva y qué hizo el parche para adaptarse. El informe nos deja volver al código y a los resultados antes de decidir.</p>
+      <p class="muted">516 reportes enlazaron 4.055 referencias que el estudio pudo resolver. La pertinencia de cada cita requiere revisar lo que dice y lo que muestra su evidencia.</p></div></div>
+      <details class="more"><summary>Qué propone la tesis para el siguiente paso</summary><p>El controlador propuesto empieza con el diagnóstico y usa el historial en cada reintento. Después comprueba ambos builds y la versión, revisa el mecanismo y observa Android. Las alternativas quedan registradas si se agota el presupuesto. El estudio evaluó operaciones individuales y dejó la evaluación integral del controlador como trabajo futuro.</p><ol class="proposed"><li>Preparar diagnóstico</li><li>Proponer un parche</li><li>Validar</li><li>Revisar el cambio</li><li>Observar Android</li><li>Explicar</li></ol></details>
+    </section><script id="study-data" type="application/json">{"groups":[["Android y Apple",44],["Solo Android",26],["Solo Apple",13]],"count":83,"evaluable":77,"candidates":{"labels":["Rechazados antes de compilar","No compila ninguna app","Compila una sola app","Compilan ambas, se pierde la actualización","Aceptados técnicamente"],"values":[141,522,134,25,516],"total":1338},"memory":{"raw":[44,45,45],"history":[44,57,62,66,69],"cases":77},"comparisons":[{"known":77,"technical":60,"substantive":42,"workaround":18,"suppressed":0,"displaced":0},{"known":77,"technical":68,"substantive":42,"workaround":24,"suppressed":1,"displaced":1}],"paired":{"shared":40,"exclusive":[2,2]},"android":{"favorable":434,"measurable":480}}</script>
+  </main>
+  <footer id="fuentes">
+    <div class="wrap footer-overview">
+      <div><p class="kicker">Fuentes y créditos</p><h2>La investigación</h2></div>
+      <div>
+        <p class="thesis-title" lang="en">Multi-Agent Repair of Dependency Updates in Kotlin Multiplatform</p>
+        <p>Santiago Bobadilla-Suárez · Asesor Camilo Escobar-Velásquez<br>Universidad de los Andes · The Software Design Lab</p>
+        <ul class="source-list"><li><a href="https://github.com/SBobi/KMP-Repair-Artifact/releases/tag/v1.0.0">Archivo de replicación · v1.0.0</a></li><li><a href="./kmp-eii/data/estudio.json">Datos derivados y procedencia</a></li><li><a href="./kmp-eii/data/casos.json">Registros de los casos</a></li>
+    <li><a href="https://conf.researchr.org/details/icsme-2026/icsme-2026-nier/9/Multi-Agent-Repair-of-Dependency-Updates-in-Kotlin-Multiplatform">Presentación en ICSME 2026</a></li>
+    <li><a href="https://github.com/TheSoftwareDesignLab/KMP-IMPACT">KMP-Impact · The Software Design Lab</a></li></ul>
+        <p>Referencia de narrativa visual: <a href="https://johnguerra.co/viz/consultaAnticorrupcion2018/">Resultados Consulta Anticorrupción Colombia 2018</a>, John Alexis Guerra Gómez. Ilustraciones del kit original de la tesis.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

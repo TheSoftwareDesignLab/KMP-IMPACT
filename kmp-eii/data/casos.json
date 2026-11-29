@@ -1,0 +1,112 @@
+{
+  "room": {
+    "id": "DennisBauer/RecurringExpenseTracker#300",
+    "versions": [
+      "2.7.0-alpha05",
+      "2.7.0-alpha07"
+    ],
+    "builds": {
+      "base": {
+        "android": "green",
+        "ios": "green"
+      },
+      "update": {
+        "android": "red",
+        "ios": "red"
+      }
+    }
+  },
+  "fantasy": {
+    "id": "joreilly/FantasyPremierLeague#382",
+    "mode": "full_pipeline",
+    "attempts": [
+      {
+        "attempt": 1,
+        "outcome": "FAILED",
+        "targets": {
+          "android": false,
+          "apple": true
+        }
+      },
+      {
+        "attempt": 2,
+        "outcome": "PATCH_REJECTED_PRE_VALIDATION",
+        "targets": {}
+      },
+      {
+        "attempt": 3,
+        "outcome": "FAILED",
+        "targets": {
+          "android": false,
+          "apple": false
+        }
+      },
+      {
+        "attempt": 4,
+        "outcome": "SUCCESS",
+        "targets": {
+          "android": true,
+          "apple": true
+        }
+      }
+    ],
+    "claim": "En el intento 4 se añadió la actualización del wrapper de Gradle a 9.3.1, logrando que los comandos de compilación de Android y Apple completaran con código de retorno 0.",
+    "patch": {
+      "id": "attempt-4:patch",
+      "file": "gradle/wrapper/gradle-wrapper.properties",
+      "excerpt": "-distributionUrl=https\\://services.gradle.org/distributions/gradle-9.1.0-bin.zip\n+distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip"
+    },
+    "validation": {
+      "id": "attempt-4:validation",
+      "returnCodes": {
+        "android": 0,
+        "apple": 0
+      },
+      "updatedVersionConserved": true
+    },
+    "objects": {
+      "report": {
+        "logicalPath": "repair-runs/Provisional/joreilly/FantasyPremierLeague/pr-382/full_pipeline/explanation/bfe7e66da3322cc968e242ab374e5d8f22c4d5e192c0b580de96e487dfba6aaa/session-003/report.md",
+        "sha256": "a6e2738e8b193ae683aa23abb81916012c37c0804c37adbdb3224fb97a95f982",
+        "bytes": 6010,
+        "pack": "release-assets/evidence-0080.tar.gz",
+        "member": "objects/a6/a6e2738e8b193ae683aa23abb81916012c37c0804c37adbdb3224fb97a95f982"
+      },
+      "attempt-004/candidate.patch": {
+        "logicalPath": "repair-runs/Provisional/joreilly/FantasyPremierLeague/pr-382/full_pipeline/attempt-004/candidate.patch",
+        "sha256": "e54f437f87fb4d07fd1ff6652d6492dfa9e81ed4367717972d2b3068fc308e81",
+        "bytes": 1782,
+        "pack": "release-assets/evidence-0080.tar.gz",
+        "member": "objects/e5/e54f437f87fb4d07fd1ff6652d6492dfa9e81ed4367717972d2b3068fc308e81"
+      },
+      "attempt-004/validation.json": {
+        "logicalPath": "repair-runs/Provisional/joreilly/FantasyPremierLeague/pr-382/full_pipeline/attempt-004/validation.json",
+        "sha256": "0f774d4b4c1a738a43e279f1329a8f7f2992465cc11340c7c7dccbd86a50c231",
+        "bytes": 24904,
+        "pack": "release-assets/evidence-0080.tar.gz",
+        "member": "objects/0f/0f774d4b4c1a738a43e279f1329a8f7f2992465cc11340c7c7dccbd86a50c231"
+      }
+    },
+    "pack": "release-assets/evidence-0080.tar.gz",
+    "packUrl": "https://github.com/SBobi/KMP-Repair-Artifact/releases/download/v1.0.0/evidence-0080.tar.gz"
+  },
+  "provenance": {
+    "release": "https://github.com/SBobi/KMP-Repair-Artifact/releases/tag/v1.0.0",
+    "publicationCommit": "bcd458b8b0bd1b531fb84fd0c0fe52937fbb6e59",
+    "implementationCommit": "110612293a72da7fcff152f15a00836263a2fcd1",
+    "releaseId": "sha256:343991196e7b2816ee22d4516abff856638cf6dc3935f78a516ff80e2755183b",
+    "verifiedFiles": {
+      "artifacts/release.json": "2fa6920b0f521899ac53d82c3d06b7a5b2900114d2e0f44c5f31428134eb49cb",
+      "LICENSE.md": "f227e9e8f24741021a7f400014c20217685838c53f4a6c78b2df8c0abd193f27",
+      "data/inventory/evaluation_cases.csv": "5580af762f7b0eb0da9b7b9910353ce54d87e7f81fb63027f051674ff2aa2e5d",
+      "data/databases/registered_regressions.sqlite": "999be87c988198c9e75580b8a6d072907f46179e1efd22e718d6b445d245fbb3",
+      "src/results/LaTex/final/annex/evidence.json": "7932dc96bd5928c1ccc84f5ae06140fecac243bbf0bc15523f4656bfd4e8925c",
+      "artifacts/scientific_checks.json": "621b7b6781bc423da427e40975e65e4f959ae72194f53c2801a65c39e8693612",
+      "data/annotations/auditoria_run1.csv": "372419aa054f53f41c0f57ed22b7956cd9182be1d6ae331d9800b93fc0e4ec23",
+      "artifacts/files.jsonl": "a3582fcef5558183f83962bd69704f1f8f10c3f6e34e7633bf0271111ff1539a",
+      "artifacts/objects.jsonl": "c878cd03a10bde047f5ef791ab954241d7fc5067902b866fc0c8617266cffc3e",
+      "release-assets/evidence-0080.tar.gz": "74c5ca4438dc931ff61f0802c43c7d89db22edf662e76a4be8dfc84351312765"
+    },
+    "scope": "Derived from the published index, data bundle and case pack. Subset verification, no builds rerun."
+  }
+}
